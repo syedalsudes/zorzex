@@ -3,12 +3,10 @@
 import React, { useState } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   Check,
   Copy,
   ChevronRight,
   Clock,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -46,7 +44,7 @@ const SOCIAL_LINKS = [
     href: "#",
     svg: (
       <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-        <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
+        <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
       </svg>
     ),
   },
@@ -63,7 +61,9 @@ const SOCIAL_LINKS = [
 
 export default function ContactPage() {
   const [copied, setCopied] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -86,10 +86,42 @@ export default function ContactPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 4000);
+    setLoading(true);
+    setErrorMsg("");
+    setSubmitted(false);
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to send inquiry.");
+      }
+
+      setSubmitted(true);
+      setFormData({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        subject: "Web Development",
+        message: "",
+      });
+      setTimeout(() => setSubmitted(false), 5000);
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Something went wrong. Try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -151,7 +183,7 @@ export default function ContactPage() {
       {/* ================= 2. CREATIVE SPLIT STUDIO CONTACT SECTION ================= */}
       <section className="relative w-full py-20 sm:py-28 lg:py-32 px-4 sm:px-8 md:px-12 lg:px-16">
         <div className="max-w-7xl xl:max-w-[1400px] mx-auto space-y-12 sm:space-y-16">
-          {/* TOP EDITORIAL HEADER + ARCHITECTURAL STAMP */}
+          {/* TOP EDITORIAL HEADER */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-neutral-200/90 pb-10">
             <div className="space-y-3 max-w-2xl">
               <h2 className="font-heading text-4xl sm:text-5xl lg:text-[56px] font-black tracking-tight text-[#0F0F12] leading-[1.05]">
@@ -163,7 +195,7 @@ export default function ContactPage() {
 
           {/* MAIN 12-COL GRID */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-           {/* LEFT COLUMN (7 Cols): Mature Studio Form */}
+            {/* LEFT COLUMN (7 Cols): Mature Studio Form */}
             <div className="lg:col-span-7">
               <div className="h-full rounded-[32px] bg-white border border-neutral-200/90 p-7 sm:p-10 lg:p-11 shadow-[0_20px_50px_-20px_rgba(15,15,18,0.08)] flex flex-col justify-between">
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -345,10 +377,11 @@ export default function ContactPage() {
                   <div className="pt-2 space-y-4">
                     <button
                       type="submit"
-                      className="group w-full min-h-[58px] flex items-center justify-between px-7 py-4 rounded-2xl bg-[#0F0F12] hover:bg-[#ff4d00] text-white font-bold text-sm uppercase tracking-wider shadow-[0_14px_30px_-8px_rgba(15,15,18,0.28)] hover:shadow-[0_16px_36px_-6px_rgba(255,77,0,0.42)] transition-all duration-300 cursor-pointer"
+                      disabled={loading}
+                      className="group w-full min-h-[58px] flex items-center justify-between px-7 py-4 rounded-2xl bg-[#0F0F12] hover:bg-[#ff4d00] disabled:opacity-60 text-white font-bold text-sm uppercase tracking-wider shadow-[0_14px_30px_-8px_rgba(15,15,18,0.28)] hover:shadow-[0_16px_36px_-6px_rgba(255,77,0,0.42)] transition-all duration-300 cursor-pointer disabled:cursor-not-allowed"
                     >
                       <span className="font-heading tracking-wide">
-                        Send Inquiry
+                        {loading ? "Sending Inquiry..." : "Send Inquiry"}
                       </span>
 
                       <span className="w-9 h-9 rounded-xl bg-white/10 group-hover:bg-white/20 flex items-center justify-center transition-transform duration-300 group-hover:translate-x-1">
@@ -367,17 +400,23 @@ export default function ContactPage() {
                         </span>
                       </div>
                     )}
+
+                    {errorMsg && (
+                      <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-semibold">
+                        {errorMsg}
+                      </div>
+                    )}
                   </div>
                 </form>
               </div>
             </div>
-           {/* RIGHT COLUMN (5 Cols): Vibrant #FF8200 Studio Info Card */}
+
+            {/* RIGHT COLUMN (5 Cols): Vibrant #FF8200 Studio Info Card */}
             <div className="lg:col-span-5">
               <div className="relative h-full rounded-[32px] bg-[#FF8200] text-[#0F0F12] p-8 sm:p-10 lg:p-11 flex flex-col justify-between space-y-8 overflow-hidden shadow-[0_25px_60px_-15px_rgba(255,130,0,0.38)]">
                 <div className="pointer-events-none absolute -bottom-24 -right-24 w-64 h-64 rounded-full bg-white/25 blur-3xl" />
 
                 <div className="relative z-10 space-y-7">
-
                   {/* Block 1: Studio Hub */}
                   <div className="space-y-1.5">
                     <h3 className="font-heading text-base font-extrabold uppercase tracking-wider text-[#0F0F12]">

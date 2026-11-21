@@ -3,8 +3,8 @@ import { Space_Grotesk, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { Analytics } from "@vercel/analytics/next"
 
-// Display / Headings Font: Modern, sharp, tech-agency vibe
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
@@ -94,10 +94,10 @@ export default function RootLayout({
           backgroundRepeat: "no-repeat",
         }}
       >
-        {/* Clean layout — Zero touch glitches, 100% sharp orange vibrancy */}
         <div className="relative flex min-h-screen flex-col justify-between">
           <Navbar />
           <main className="flex-1">{children}</main>
+          <Analytics />
           <Footer />
         </div>
       </body>
