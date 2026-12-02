@@ -395,7 +395,7 @@ export default function HeroSection() {
         <div className="pointer-events-auto mt-10 flex flex-wrap items-center justify-center gap-4 sm:gap-5">
           {/* Primary Magnetic Dark CTA with Orange Icon Badge */}
           <a
-            href="#contact"
+            href="/contact#contact"
             className="group relative inline-flex items-center gap-4 overflow-hidden rounded-full bg-[#0F0F12] py-2.5 pl-8 pr-2.5 text-sm font-extrabold tracking-wide text-white shadow-[0_18px_38px_-6px_rgba(15,15,18,0.45)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_45px_-6px_rgba(15,15,18,0.6)] sm:py-3 sm:pl-9 sm:pr-3 sm:text-base"
           >
             {/* Subtle Light Sweep Effect on Hover */}
@@ -425,7 +425,7 @@ export default function HeroSection() {
 
           {/* Secondary Crisp White Pill Button (Impossible to Ignore) */}
           <a
-            href="#portfolio"
+            href="/portfolio"
             className="group inline-flex items-center gap-2.5 rounded-full bg-white px-8 py-4 text-sm font-extrabold tracking-wide text-[#0F0F12] shadow-[0_14px_30px_-8px_rgba(15,15,18,0.22)] transition-all duration-300 hover:-translate-y-1 hover:bg-zinc-50 hover:shadow-[0_20px_38px_-8px_rgba(15,15,18,0.3)] sm:px-9 sm:py-[18px] sm:text-base"
           >
             <span>View Case Studies</span>

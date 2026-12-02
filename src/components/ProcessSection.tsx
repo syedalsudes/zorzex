@@ -45,7 +45,7 @@ export default function ProcessSection() {
 
             <div>
               <a
-                href="#contact"
+                href="/contact#contact"
                 className="group inline-flex items-center gap-3 px-6 py-3.5 bg-neutral-950 text-white rounded-full font-medium text-xs tracking-wider uppercase transition-all duration-300 hover:bg-[#ff4d00] hover:shadow-[0_4px_16px_rgba(255,77,0,0.35)]"
               >
                 <span>Start a Project</span>

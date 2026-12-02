@@ -68,15 +68,14 @@ export default function Navbar() {
   return (
     <header className="pointer-events-none absolute left-0 top-0 z-50 w-full px-5 py-5 md:px-10 lg:px-14 xl:px-20 xl:py-6 2xl:px-24 2xl:py-8">
       <div className="pointer-events-auto mx-auto flex max-w-7xl items-center justify-between xl:max-w-[1540px] 2xl:max-w-[1800px]">
-        
+
         {/* Brand Logo - Bold & Architectural (Matches Hero Typography) */}
         <Link href="/" className="group z-50 flex items-center">
           <span className="font-heading text-3xl font-black tracking-[-0.04em] text-[#0F0F12] transition-opacity duration-200 sm:text-4xl xl:text-[42px] 2xl:text-[46px]">
             zorzex
             <span
-              className={`inline-block transition-transform duration-300 group-hover:translate-x-0.5 ${
-                isOpen ? 'text-[#FF8200]' : 'text-white'
-              }`}
+              className={`inline-block transition-transform duration-300 group-hover:translate-x-0.5 ${isOpen ? 'text-[#FF8200]' : 'text-white'
+                }`}
               style={{
                 textShadow: isOpen ? 'none' : '0 2px 0 #0F0F12',
               }}
@@ -112,18 +111,16 @@ export default function Navbar() {
               >
                 <Link
                   href={link.href}
-                  className={`relative z-10 flex items-center gap-1.5 rounded-full px-5 py-2 text-[14px] font-extrabold tracking-tight transition-colors duration-200 xl:px-6 xl:py-2.5 xl:text-[15px] ${
-                    isHighlighted
+                  className={`relative z-10 flex items-center gap-1.5 rounded-full px-5 py-2 text-[14px] font-extrabold tracking-tight transition-colors duration-200 xl:px-6 xl:py-2.5 xl:text-[15px] ${isHighlighted
                       ? 'bg-[#0F0F12] text-white'
                       : 'text-[#0F0F12] hover:text-[#0F0F12]'
-                  }`}
+                    }`}
                 >
                   <span>{link.label}</span>
                   {link.hasDropdown && (
                     <ChevronDown
-                      className={`h-3.5 w-3.5 stroke-[2.75] transition-transform duration-200 ${
-                        servicesOpen ? 'rotate-180 text-[#FF8200]' : ''
-                      }`}
+                      className={`h-3.5 w-3.5 stroke-[2.75] transition-transform duration-200 ${servicesOpen ? 'rotate-180 text-[#FF8200]' : ''
+                        }`}
                     />
                   )}
                 </Link>
@@ -135,14 +132,13 @@ export default function Navbar() {
                       setHoveredLink('Services');
                       setServicesOpen(true);
                     }}
-                    className={`absolute left-1/2 top-full w-[680px] -translate-x-1/2 pt-4 transition-all duration-200 ease-out xl:w-[760px] ${
-                      servicesOpen
+                    className={`absolute left-1/2 top-full w-[680px] -translate-x-1/2 pt-4 transition-all duration-200 ease-out xl:w-[760px] ${servicesOpen
                         ? 'pointer-events-auto translate-y-0 opacity-100'
                         : 'pointer-events-none -translate-y-1.5 opacity-0'
-                    }`}
+                      }`}
                   >
                     <div className="grid grid-cols-12 overflow-hidden rounded-[24px] border-2 border-[#0F0F12] bg-white shadow-[0_12px_0_#0F0F12,0_25px_50px_rgba(15,15,18,0.25)]">
-                      
+
                       {/* Left Dark Feature Anchor Column */}
                       <div className="col-span-4 flex flex-col justify-between bg-[#0F0F12] p-6 text-white">
                         <div>
@@ -206,7 +202,7 @@ export default function Navbar() {
         {/* Right CTA Button (Desktop) & Hamburger Toggle (Mobile) */}
         <div className="flex items-center gap-3 xl:gap-4">
           <Link
-            href="#meeting"
+            href="/contact#contact"
             className="hidden items-center justify-center gap-2 rounded-full border-2 border-[#0F0F12] bg-[#0F0F12] px-6 py-2.5 text-[13px] font-extrabold uppercase tracking-[0.1em] text-white shadow-[0_5px_0_rgba(15,15,18,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-[#0F0F12] sm:inline-flex xl:px-7 xl:py-3 xl:text-[14px]"
           >
             <span>Book a Meeting</span>
@@ -221,19 +217,16 @@ export default function Navbar() {
             className="z-50 flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border-2 border-[#0F0F12] bg-white text-[#0F0F12] shadow-[0_4px_0_#0F0F12] transition-transform duration-150 active:translate-y-0.5 lg:hidden"
           >
             <span
-              className={`h-0.5 w-5 bg-[#0F0F12] transition-all duration-200 ${
-                isOpen ? 'translate-y-2 rotate-45' : ''
-              }`}
+              className={`h-0.5 w-5 bg-[#0F0F12] transition-all duration-200 ${isOpen ? 'translate-y-2 rotate-45' : ''
+                }`}
             />
             <span
-              className={`h-0.5 w-5 bg-[#0F0F12] transition-all duration-200 ${
-                isOpen ? 'opacity-0' : 'opacity-100'
-              }`}
+              className={`h-0.5 w-5 bg-[#0F0F12] transition-all duration-200 ${isOpen ? 'opacity-0' : 'opacity-100'
+                }`}
             />
             <span
-              className={`h-0.5 w-5 bg-[#0F0F12] transition-all duration-200 ${
-                isOpen ? '-translate-y-2 -rotate-45' : ''
-              }`}
+              className={`h-0.5 w-5 bg-[#0F0F12] transition-all duration-200 ${isOpen ? '-translate-y-2 -rotate-45' : ''
+                }`}
             />
           </button>
         </div>
@@ -241,11 +234,10 @@ export default function Navbar() {
 
       {/* Mobile Menu Overlay */}
       <div
-        className={`pointer-events-auto fixed inset-0 z-40 flex min-h-screen flex-col justify-between overflow-y-auto bg-white px-6 pb-10 pt-28 transition-all duration-300 ease-out lg:hidden ${
-          isOpen
+        className={`pointer-events-auto fixed inset-0 z-40 flex min-h-screen flex-col justify-between overflow-y-auto bg-white px-6 pb-10 pt-28 transition-all duration-300 ease-out lg:hidden ${isOpen
             ? 'visible translate-y-0 opacity-100'
             : 'invisible -translate-y-full opacity-0'
-        }`}
+          }`}
       >
         <nav className="flex w-full flex-col items-start">
           <span className="mb-3 font-mono text-xs font-bold uppercase tracking-widest text-[#FF8200]">
@@ -266,18 +258,16 @@ export default function Navbar() {
                   >
                     <span>{link.label}</span>
                     <ChevronDown
-                      className={`h-5 w-5 stroke-[2.5] transition-transform duration-200 ${
-                        mobileServicesOpen ? 'rotate-180 text-[#FF8200]' : ''
-                      }`}
+                      className={`h-5 w-5 stroke-[2.5] transition-transform duration-200 ${mobileServicesOpen ? 'rotate-180 text-[#FF8200]' : ''
+                        }`}
                     />
                   </button>
 
                   <div
-                    className={`grid transition-all duration-200 ease-out ${
-                      mobileServicesOpen
+                    className={`grid transition-all duration-200 ease-out ${mobileServicesOpen
                         ? 'grid-rows-[1fr] pb-4 opacity-100'
                         : 'grid-rows-[0fr] opacity-0'
-                    }`}
+                      }`}
                   >
                     <div className="overflow-hidden">
                       <div className="flex flex-col divide-y divide-zinc-200 rounded-2xl border-2 border-[#0F0F12] bg-zinc-50 px-4">

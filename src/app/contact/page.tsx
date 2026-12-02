@@ -181,7 +181,7 @@ export default function ContactPage() {
       </section>
 
       {/* ================= 2. CREATIVE SPLIT STUDIO CONTACT SECTION ================= */}
-      <section className="relative w-full py-20 sm:py-28 lg:py-32 px-4 sm:px-8 md:px-12 lg:px-16">
+      <section id="contact" className="relative w-full py-20 sm:py-28 lg:py-32 px-4 sm:px-8 md:px-12 lg:px-16">
         <div className="max-w-7xl xl:max-w-[1400px] mx-auto space-y-12 sm:space-y-16">
           {/* TOP EDITORIAL HEADER */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-neutral-200/90 pb-10">

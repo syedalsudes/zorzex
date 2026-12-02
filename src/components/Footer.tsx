@@ -40,13 +40,20 @@ const socialLinks: SocialLink[] = [
   },
 ];
 
+const footerLinks = [
+  { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
+  { label: 'Portfolio', href: '/portfolio' },
+  { label: 'Contact', href: '/contact' },
+];
+
 const footerServices = [
-  { label: 'UI/UX Design', href: '#ui-ux' },
-  { label: 'Web Development', href: '#web-development' },
-  { label: 'App Development', href: '#app-development' },
-  { label: 'Graphic Design', href: '#graphic-design' },
-  { label: 'Figma Design', href: '#figma-design' },
-  { label: 'AI Automation', href: '#ai-automation' },
+  { label: 'AI Automation', href: '/services/ai-automation' },
+  { label: 'Custom Software', href: '/services/custom-software' },
+  { label: 'Web Development', href: '/services/web-development' },
+  { label: 'App Development', href: '/services/mobile-app-development' },
+  { label: 'Graphic & Branding', href: '/services/graphic-brand-identity' },
+  { label: 'UI/UX Design', href: '/services/ui-ux-design' },
 ];
 
 export default function Footer() {
@@ -57,7 +64,6 @@ export default function Footer() {
   };
 
   return (
-    // FIX: bg-white aur z-20 hata kar bg-transparent kiya taake layout ka gradient curve ke piche aur upper seamless dikhe
     <section className="relative w-full bg-transparent pt-10 sm:pt-16 md:pt-20 xl:pt-28 font-sans">
       <footer className="relative w-full overflow-hidden rounded-t-[36px] sm:rounded-t-[50px] md:rounded-t-[72px] lg:rounded-t-[90px] xl:rounded-t-[110px] bg-black text-white shadow-2xl">
         {/* Background Video */}
@@ -76,7 +82,6 @@ export default function Footer() {
 
         {/* Content Container */}
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 md:px-12 pt-12 sm:pt-16 md:pt-24 xl:max-w-[1600px] xl:px-16 xl:pt-32 2xl:max-w-[1850px] 2xl:pt-36">
-
           {/* Top Brand Identity */}
           <div className="mb-10 sm:mb-14 md:mb-16 xl:mb-20">
             <div className="flex items-center gap-3">
@@ -91,7 +96,6 @@ export default function Footer() {
 
           {/* Main Footer Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-8 xl:gap-12 items-start mb-14 sm:mb-20 md:mb-24">
-
             {/* Left: Call to Action & Newsletter */}
             <div className="lg:col-span-5 flex flex-col justify-start">
               <h2 className="font-heading text-3xl sm:text-5xl md:text-6xl xl:text-7xl font-bold tracking-tight text-white leading-[1.1] mb-6 sm:mb-8">
@@ -122,38 +126,19 @@ export default function Footer() {
 
             {/* Right: Navigation Columns */}
             <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8 xl:gap-12 text-sm xl:text-base">
-
               {/* Pages Column */}
               <div>
                 <h3 className="font-medium text-white text-sm md:text-base xl:text-lg mb-3 sm:mb-4 xl:mb-6">
                   Pages
                 </h3>
                 <ul className="flex flex-col space-y-2 sm:space-y-2.5 xl:space-y-3.5 text-xs sm:text-sm xl:text-base text-neutral-400">
-                  <li>
-                    <Link href="#about" className="hover:text-white transition-colors">
-                      About
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="#services" className="hover:text-white transition-colors">
-                      Services
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="#works" className="hover:text-white transition-colors">
-                      Works
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="#pricing" className="hover:text-white transition-colors">
-                      Pricing
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="#questions" className="hover:text-white transition-colors">
-                      Questions
-                    </Link>
-                  </li>
+                  {footerLinks.map((link) => (
+                    <li key={link.label}>
+                      <Link href={link.href} className="hover:text-white transition-colors">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
@@ -210,26 +195,26 @@ export default function Footer() {
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Independent Full-Width Zorzex Watermark */}
-        <div className="relative w-full pointer-events-none select-none overflow-hidden leading-none px-2 sm:px-4">
-          <svg
-            viewBox="0 0 1200 240"
-            className="w-full h-auto text-white/[0.13]"
-            fill="currentColor"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <text
-              x="50%"
-              y="120%"
-              textAnchor="middle"
-              className="font-heading font-black tracking-tighter"
-              style={{ fontSize: '290px' }}
+          {/* Independent Full-Width Zorzex Watermark */}
+          <div className="relative w-full pointer-events-none select-none overflow-hidden leading-none px-2 sm:px-4">
+            <svg
+              viewBox="0 0 1200 240"
+              className="w-full h-auto text-white/[0.13]"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
             >
-              Zorzex
-            </text>
-          </svg>
+              <text
+                x="50%"
+                y="120%"
+                textAnchor="middle"
+                className="font-heading font-black tracking-tighter"
+                style={{ fontSize: '290px' }}
+              >
+                Zorzex
+              </text>
+            </svg>
+          </div>
         </div>
       </footer>
     </section>
