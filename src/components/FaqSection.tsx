@@ -1,15 +1,8 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { Plus } from "lucide-react";
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useTransform,
-  useSpring,
-  MotionValue,
-} from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 export interface FaqItem {
   id: string;
@@ -60,32 +53,27 @@ const defaultFaqs: FaqItem[] = [
   },
 ];
 
+const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 interface FaqRowProps {
   faq: FaqItem;
   index: number;
   isOpen: boolean;
   onToggle: () => void;
-  smoothProgress: MotionValue<number>;
 }
 
-function FaqRow({
-  faq,
-  index,
-  isOpen,
-  onToggle,
-  smoothProgress,
-}: FaqRowProps) {
-  // Section ke end se pehle hi saari rows 100% settle ho jayengi
-  const start = Math.min(0.45, index * 0.07);
-  const end = Math.min(0.7, start + 0.22);
-
-  const x = useTransform(smoothProgress, [start, end], [-44, 0]);
-  const opacity = useTransform(smoothProgress, [start, end], [0.18, 1]);
-
+function FaqRow({ faq, index, isOpen, onToggle }: FaqRowProps) {
   return (
     <motion.div
-      style={{ x, opacity }}
-      className="group transition-colors duration-300 hover:bg-white/[0.02] will-change-transform"
+      initial={{ opacity: 0, x: -32 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{
+        duration: 0.65,
+        delay: index * 0.06,
+        ease: LUXURY_EASE,
+      }}
+      className="group transition-colors duration-300 hover:bg-white/[0.02]"
     >
       <button
         type="button"
@@ -129,7 +117,7 @@ function FaqRow({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.3, ease: LUXURY_EASE }}
             className="overflow-hidden"
           >
             <div className="pl-12 sm:pl-20 pb-8 md:pb-10">
@@ -150,52 +138,21 @@ export default function FaqSection({ items }: FaqSectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const faqList = items && items.length > 0 ? items : defaultFaqs;
 
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const listRef = useRef<HTMLDivElement | null>(null);
-
-  const { scrollYProgress: sectionProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-
-  const { scrollYProgress: listProgress } = useScroll({
-    target: listRef,
-    offset: ["start 92%", "end 88%"],
-  });
-
-  const smoothProgress = useSpring(listProgress, {
-    stiffness: 190,
-    damping: 24,
-    mass: 0.35,
-  });
-
-  const headerX = useTransform(sectionProgress, [0, 0.3], [-36, 0]);
-  const headerOpacity = useTransform(sectionProgress, [0, 0.24], [0.2, 1]);
-  const glowY = useTransform(sectionProgress, [0, 1], [-50, 60]);
-
   const toggleAccordion = (index: number): void => {
     setOpenIndex((prev) => (prev === index ? null : index));
   };
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative w-full bg-[#070707] text-white py-28 md:py-36 px-6 md:px-12 lg:px-20 overflow-hidden border-t border-white/5 font-sans"
-    >
-      {/* Lightweight Radial Orange Glows (Heavy blur-[160px] ki jagah zero-lag gradient) */}
-      <motion.div
+    <section className="relative w-full bg-[#070707] text-white py-28 md:py-36 px-6 md:px-12 lg:px-20 overflow-hidden border-t border-white/5 font-sans">
+      {/* Lightweight Radial Orange Glows */}
+      <div
         aria-hidden="true"
-        style={{ y: glowY }}
-        className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[650px] rounded-full will-change-transform"
-      >
-        <div
-          className="w-full h-full rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(255,77,0,0.18) 0%, rgba(255,77,0,0.06) 45%, transparent 70%)",
-          }}
-        />
-      </motion.div>
+        className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[650px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(255,77,0,0.18) 0%, rgba(255,77,0,0.06) 45%, transparent 70%)",
+        }}
+      />
 
       <div
         aria-hidden="true"
@@ -207,10 +164,13 @@ export default function FaqSection({ items }: FaqSectionProps) {
       />
 
       <div className="relative z-10 max-w-6xl mx-auto space-y-20">
-        {/* Scroll-Driven High-Impact Header */}
+        {/* Smooth High-Impact Header */}
         <motion.div
-          style={{ x: headerX, opacity: headerOpacity }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-white/10 pb-12 will-change-transform"
+          initial={{ opacity: 0, x: -32 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.7, ease: LUXURY_EASE }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-white/10 pb-12"
         >
           <div className="space-y-6 max-w-3xl">
             <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[1.1]">
@@ -229,11 +189,8 @@ export default function FaqSection({ items }: FaqSectionProps) {
           </p>
         </motion.div>
 
-        {/* Scroll-Driven Dark Accordion List */}
-        <div
-          ref={listRef}
-          className="divide-y divide-white/10 border-b border-white/10"
-        >
+        {/* Smooth Dark Accordion List */}
+        <div className="divide-y divide-white/10 border-b border-white/10">
           {faqList.map((faq: FaqItem, index: number) => (
             <FaqRow
               key={faq.id}
@@ -241,7 +198,6 @@ export default function FaqSection({ items }: FaqSectionProps) {
               index={index}
               isOpen={openIndex === index}
               onToggle={() => toggleAccordion(index)}
-              smoothProgress={smoothProgress}
             />
           ))}
         </div>

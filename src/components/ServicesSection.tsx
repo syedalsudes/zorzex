@@ -1,15 +1,9 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useSpring,
-  MotionValue,
-} from "framer-motion";
+import { motion } from "framer-motion";
 
 const services = [
   {
@@ -56,25 +50,24 @@ const services = [
   },
 ];
 
+const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 interface ServiceRowProps {
   service: (typeof services)[number];
   index: number;
-  smoothProgress: MotionValue<number>;
 }
 
-function ServiceRow({ service, index, smoothProgress }: ServiceRowProps) {
-  // Har row staggered window mein left (-72px) se right (0px) aake lock hoti hai
-  const start = Math.min(0.75, index * 0.11);
-  const end = Math.min(1, start + 0.26);
-
-  const x = useTransform(smoothProgress, [start, end], [-72, 0]);
-  const opacity = useTransform(smoothProgress, [start, end], [0.15, 1]);
-  const scale = useTransform(smoothProgress, [start, end], [0.96, 1]);
-  const skewX = useTransform(smoothProgress, [start, end], [-2.5, 0]);
-
+function ServiceRow({ service, index }: ServiceRowProps) {
   return (
     <motion.div
-      style={{ x, opacity, scale, skewX }}
+      initial={{ opacity: 0, x: -36, scale: 0.98 }}
+      whileInView={{ opacity: 1, x: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{
+        duration: 0.7,
+        delay: index * 0.07,
+        ease: LUXURY_EASE,
+      }}
       className="my-1.5 will-change-transform origin-left"
     >
       <Link
@@ -137,49 +130,16 @@ function ServiceRow({ service, index, smoothProgress }: ServiceRowProps) {
 }
 
 export default function ServicesSection() {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const listRef = useRef<HTMLDivElement | null>(null);
-
-  const { scrollYProgress: sectionProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-
-  const { scrollYProgress: listProgress } = useScroll({
-    target: listRef,
-    offset: ["start 92%", "end 60%"],
-  });
-
-  // Crisp + smooth spring feel (thora snappy taake "aake lage" wali feel aaye)
-  const smoothProgress = useSpring(listProgress, {
-    stiffness: 190,
-    damping: 24,
-    mass: 0.35,
-  });
-
-  const glowX = useTransform(sectionProgress, [0, 1], [-60, 80]);
-  const headerX = useTransform(sectionProgress, [0, 0.4], [-48, 0]);
-  const headerOpacity = useTransform(sectionProgress, [0, 0.28], [0.2, 1]);
-
   return (
-    <section
-      ref={sectionRef}
-      className="relative w-full bg-transparent text-neutral-900 py-16 sm:py-24 lg:py-32 xl:py-40 px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-28 overflow-hidden border-t border-orange-200/50 font-sans"
-    >
-      {/* Left-to-Right Parallax Glow */}
-      <motion.div
+    <section className="relative w-full bg-transparent text-neutral-900 py-16 sm:py-24 lg:py-32 xl:py-40 px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-28 overflow-hidden border-t border-orange-200/50 font-sans">
+      <div
         aria-hidden="true"
-        style={{ x: glowX }}
-        className="pointer-events-none absolute top-1/3 -left-40 w-[450px] lg:w-[700px] xl:w-[950px] h-[450px] lg:h-[700px] xl:h-[950px] rounded-full will-change-transform"
-      >
-        <div
-          className="w-full h-full rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(234,88,12,0.14) 0%, rgba(249,115,22,0.06) 45%, transparent 70%)",
-          }}
-        />
-      </motion.div>
+        className="pointer-events-none absolute top-1/3 -left-40 w-[450px] lg:w-[700px] xl:w-[950px] h-[450px] lg:h-[700px] xl:h-[950px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(234,88,12,0.14) 0%, rgba(249,115,22,0.06) 45%, transparent 70%)",
+        }}
+      />
 
       <div
         aria-hidden="true"
@@ -191,9 +151,11 @@ export default function ServicesSection() {
       />
 
       <div className="relative z-10 max-w-7xl xl:max-w-[1550px] 2xl:max-w-[1850px] mx-auto space-y-12 sm:space-y-16 lg:space-y-20 xl:space-y-24">
-        {/* Header Left-to-Right Slide & Lock */}
         <motion.div
-          style={{ x: headerX, opacity: headerOpacity }}
+          initial={{ opacity: 0, x: -32 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.75, ease: LUXURY_EASE }}
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-12 items-end justify-between border-b border-[#ea580c]/20 pb-8 sm:pb-12 xl:pb-16 will-change-transform origin-left"
         >
           <div className="lg:col-span-8 space-y-4 xl:space-y-6">
@@ -209,15 +171,9 @@ export default function ServicesSection() {
           </p>
         </motion.div>
 
-        {/* Left-to-Right Scroll-Driven List */}
-        <div ref={listRef} className="border-b border-[#ea580c]/20 flex flex-col">
+        <div className="border-b border-[#ea580c]/20 flex flex-col">
           {services.map((service, index) => (
-            <ServiceRow
-              key={service.id}
-              service={service}
-              index={index}
-              smoothProgress={smoothProgress}
-            />
+            <ServiceRow key={service.id} service={service} index={index} />
           ))}
         </div>
       </div>

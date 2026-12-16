@@ -31,28 +31,15 @@ const steps = [
 const CURVE_PATH =
   "M 20 230 C 80 270, 110 320, 190 320 C 310 320, 420 180, 580 230 C 720 280, 830 80, 960 70 L 1180 30";
 
+const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 interface DesktopStageProps {
   smoothProgress: MotionValue<number>;
 }
 
 function DesktopStage({ smoothProgress }: DesktopStageProps) {
-  // Curved line scroll progress ke saath draw hoti hai
-  const pathLength = useTransform(smoothProgress, [0, 0.85], [0.15, 1]);
-
-  // Step 1 (X:190, Y:320) -> right se aake fit hota hai
-  const s1X = useTransform(smoothProgress, [0.02, 0.28], [68, 0]);
-  const s1Opacity = useTransform(smoothProgress, [0.02, 0.24], [0.15, 1]);
-  const s1Scale = useTransform(smoothProgress, [0.02, 0.28], [0.95, 1]);
-
-  // Step 2 (X:580, Y:230) -> right se aake fit hota hai
-  const s2X = useTransform(smoothProgress, [0.24, 0.54], [68, 0]);
-  const s2Opacity = useTransform(smoothProgress, [0.24, 0.5], [0.15, 1]);
-  const s2Scale = useTransform(smoothProgress, [0.24, 0.54], [0.95, 1]);
-
-  // Step 3 (X:960, Y:70) -> right se aake fit hota hai
-  const s3X = useTransform(smoothProgress, [0.48, 0.8], [68, 0]);
-  const s3Opacity = useTransform(smoothProgress, [0.48, 0.76], [0.15, 1]);
-  const s3Scale = useTransform(smoothProgress, [0.48, 0.8], [0.95, 1]);
+  // Section ke center mein aate hi line 100% complete ho jayegi
+  const pathLength = useTransform(smoothProgress, [0, 0.92], [0.08, 1]);
 
   return (
     <div className="hidden lg:block w-full">
@@ -80,9 +67,12 @@ function DesktopStage({ smoothProgress }: DesktopStageProps) {
           style={{ pathLength }}
         />
 
-        {/* ================= STEP 1 (Right -> Fit at X:190, Y:320) ================= */}
+        {/* ================= STEP 1 (Left -> Smooth Fit at X:190, Y:320) ================= */}
         <motion.g
-          style={{ x: s1X, opacity: s1Opacity, scale: s1Scale }}
+          initial={{ opacity: 0, x: -48 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.75, delay: 0.08, ease: LUXURY_EASE }}
           className="will-change-transform"
         >
           <circle
@@ -125,9 +115,12 @@ function DesktopStage({ smoothProgress }: DesktopStageProps) {
           </foreignObject>
         </motion.g>
 
-        {/* ================= STEP 2 (Right -> Fit at X:580, Y:230) ================= */}
+        {/* ================= STEP 2 (Left -> Smooth Fit at X:580, Y:230) ================= */}
         <motion.g
-          style={{ x: s2X, opacity: s2Opacity, scale: s2Scale }}
+          initial={{ opacity: 0, x: -48 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.75, delay: 0.22, ease: LUXURY_EASE }}
           className="will-change-transform"
         >
           <circle
@@ -170,9 +163,12 @@ function DesktopStage({ smoothProgress }: DesktopStageProps) {
           </foreignObject>
         </motion.g>
 
-        {/* ================= STEP 3 (Right -> Fit at X:960, Y:70) ================= */}
+        {/* ================= STEP 3 (Left -> Smooth Fit at X:960, Y:70) ================= */}
         <motion.g
-          style={{ x: s3X, opacity: s3Opacity, scale: s3Scale }}
+          initial={{ opacity: 0, x: -48 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.75, delay: 0.36, ease: LUXURY_EASE }}
           className="will-change-transform"
         >
           <circle
@@ -222,19 +218,19 @@ function DesktopStage({ smoothProgress }: DesktopStageProps) {
 interface MobileStepCardProps {
   step: (typeof steps)[number];
   index: number;
-  smoothProgress: MotionValue<number>;
 }
 
-function MobileStepCard({ step, index, smoothProgress }: MobileStepCardProps) {
-  const start = Math.min(0.7, index * 0.22);
-  const end = Math.min(1, start + 0.3);
-
-  const x = useTransform(smoothProgress, [start, end], [48, 0]);
-  const opacity = useTransform(smoothProgress, [start, end], [0.2, 1]);
-
+function MobileStepCard({ step, index }: MobileStepCardProps) {
   return (
     <motion.div
-      style={{ x, opacity }}
+      initial={{ opacity: 0, x: -36 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{
+        duration: 0.7,
+        delay: index * 0.12,
+        ease: LUXURY_EASE,
+      }}
       className="relative group p-3 rounded-2xl transition-colors hover:bg-white/60 will-change-transform"
     >
       <div className="absolute -left-[37px] top-3.5 w-5 h-5 rounded-full bg-white border-2 border-[#ff4d00] flex items-center justify-center shadow-xs">
@@ -261,24 +257,34 @@ function MobileStepCard({ step, index, smoothProgress }: MobileStepCardProps) {
 }
 
 export default function ProcessSection() {
-  const stageRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
+  // "start 82%" se start hokar "center 48%" (jab section screen ke center mein aaye) par line 100% puri ho jayegi
   const { scrollYProgress } = useScroll({
-    target: stageRef,
-    offset: ["start 88%", "end 55%"],
+    target: sectionRef,
+    offset: ["start 82%", "center 48%"],
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 25,
-    mass: 0.35,
+    stiffness: 140,
+    damping: 22,
+    mass: 0.3,
   });
 
   return (
-    <section className="relative w-full bg-transparent text-neutral-900 py-16 sm:py-20 lg:py-24 px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16 overflow-hidden border-t border-orange-200/50 font-sans">
+    <section
+      ref={sectionRef}
+      className="relative w-full bg-transparent text-neutral-900 py-16 sm:py-20 lg:py-24 px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16 overflow-hidden border-t border-orange-200/50 font-sans"
+    >
       <div className="relative z-10 max-w-7xl xl:max-w-[1550px] 2xl:max-w-[1850px] mx-auto space-y-12 sm:space-y-16">
         {/* Top Header & CTA */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end justify-between border-b border-orange-200/80 pb-8 sm:pb-10">
+        <motion.div
+          initial={{ opacity: 0, x: -32 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.75, ease: LUXURY_EASE }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end justify-between border-b border-orange-200/80 pb-8 sm:pb-10 will-change-transform"
+        >
           <div className="lg:col-span-8 space-y-3 sm:space-y-4">
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light uppercase tracking-wider leading-[1.15]">
               <span className="text-neutral-500">Engineered for</span> <br />
@@ -306,21 +312,16 @@ export default function ProcessSection() {
               </a>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* ================= SCROLL-DRIVEN STAGE ================= */}
-        <div ref={stageRef}>
+        {/* ================= STAGE ================= */}
+        <div>
           <DesktopStage smoothProgress={smoothProgress} />
 
           {/* ================= MOBILE / TABLET TIMELINE (< 1024PX) ================= */}
           <div className="lg:hidden relative border-l-2 border-[#ff4d00] pl-6 ml-4 space-y-8 sm:space-y-10">
             {steps.map((step, idx) => (
-              <MobileStepCard
-                key={step.number}
-                step={step}
-                index={idx}
-                smoothProgress={smoothProgress}
-              />
+              <MobileStepCard key={step.number} step={step} index={idx} />
             ))}
           </div>
         </div>

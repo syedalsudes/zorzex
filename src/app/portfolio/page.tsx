@@ -4,23 +4,31 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { portfolioItems } from "@/data/portfolioData";
+import { motion, AnimatePresence, Variants } from "framer-motion";
+import GraphicsSection from "@/components/GraphicsSection";
 
-const filters = ["Web", "App", "Graphic Design"] as const;
+const filters = ["All", "Web", "App", "Graphics"];
 
-export default function WorkPage() {
-  // Default filter "Web" par set hai
-  const [activeFilter, setActiveFilter] = useState<string>("Web");
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 36 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+  },
+};
 
-  // Case-insensitive filtering taake agar data mein "web" ya "Web" ho to dono match ho jayein
-  const filteredItems = portfolioItems.filter(
-    (item) => item.category.toLowerCase() === activeFilter.toLowerCase()
+const ModernPortfolioPage = () => {
+  const [activeFilter, setActiveFilter] = useState("All");
+
+  const filteredItems = portfolioItems.filter((item) =>
+    activeFilter === "All" ? true : item.category === activeFilter
   );
 
   return (
-    <main className="relative w-full bg-white text-[#0F0F12] pb-32 selection:bg-[#ff4d00] selection:text-white font-sans">
-      {/* ================= 1. HERO SECTION (EXACT #FF8200 RADIAL MASK) ================= */}
+    <main className="bg-white min-h-screen text-[#0F0F12] pb-32 selection:bg-[#ff4d00] selection:text-white font-sans">
+      {/* Hero Section */}
       <section
         style={{
           maskImage:
@@ -74,144 +82,173 @@ export default function WorkPage() {
         </div>
       </section>
 
-      {/* <section className="relative pt-14 sm:pt-20 px-6 max-w-6xl mx-auto">
-        <div className="flex justify-start mb-12 sm:mb-14">
-          <div className="inline-flex flex-wrap items-center gap-2 sm:gap-2.5 p-2 rounded-2xl bg-slate-100 border border-slate-200/90 shadow-sm">
-            {filters.map((category) => {
-              const isActive = activeFilter === category;
-              return (
-                <button
-                  key={category}
-                  onClick={() => setActiveFilter(category)}
-                  className={`relative px-7 sm:px-9 py-3.5 sm:py-4 rounded-xl text-sm sm:text-base font-bold tracking-wide transition-colors duration-300 cursor-pointer ${isActive
-                    ? "text-white"
-                    : "text-[#0F0F12]/75 hover:text-[#0F0F12] hover:bg-white/60"
-                    }`}
+      {/* Filter Bar */}
+      <div className="max-w-7xl mx-auto px-6 mb-12 sm:mb-14">
+        <motion.div
+          initial={{ y: 18, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 rounded-2xl border border-orange-500/25 shadow-[0_14px_32px_-12px_rgba(15,15,18,0.4)] overflow-x-auto no-scrollbar max-w-full"
+        >
+          {filters.map((f) => {
+            const isActive = activeFilter === f;
+            return (
+              <button
+                key={f}
+                type="button"
+                onClick={() => {
+                  setActiveFilter(f);
+                  window.scrollTo({
+                    top: window.innerHeight * 0.65,
+                    behavior: "smooth",
+                  });
+                }}
+                className="relative px-6 sm:px-7 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-colors duration-300 cursor-pointer whitespace-nowrap"
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="activeFilter"
+                    transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-0 rounded-xl bg-[#FF8200] shadow-[0_4px_16px_rgba(255,130,0,0.35)] z-0"
+                  />
+                )}
+                <span
+                  className={`relative z-10 transition-colors duration-300 ${
+                    isActive
+                      ? "text-[#0F0F12] font-extrabold"
+                      : "text-neutral-400 group-hover:text-white"
+                  }`}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeWorkFilter"
-                      transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 32,
-                      }}
-                      className="absolute inset-0 rounded-xl bg-[#0F0F12] shadow-[0_6px_18px_rgba(15,15,18,0.22)] z-0"
-                    />
-                  )}
-                  <span className="relative z-10">{category}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+                  {f}
+                </span>
+              </button>
+            );
+          })}
+        </motion.div>
+      </div>
 
-        {filteredItems.length > 0 ? (
-          <motion.div
-            layout
-            className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            <AnimatePresence mode="popLayout">
-              {filteredItems.map((project) => (
+      {/* Portfolio Items Grid */}
+      <section className="max-w-7xl mx-auto px-6">
+        {activeFilter === "Graphics" ? (
+          <GraphicsSection />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+            <AnimatePresence mode="wait">
+              {filteredItems.map((item) => (
                 <motion.div
-                  key={project.id}
-                  layout
-                  initial={{ opacity: 0, y: 24, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  key={item.id}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, amount: 0.15 }}
+                  variants={itemVariants}
+                  className="group relative bg-white rounded-2xl overflow-hidden border border-orange-200/80 shadow-[0_6px_22px_-10px_rgba(255,77,0,0.12)] hover:shadow-[0_18px_38px_-12px_rgba(255,77,0,0.22)] hover:border-[#ff4d00] transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 flex flex-col"
                 >
-                  <Link
-                    href={`/portfolio/${project.slug}`}
-                    className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgba(15,15,18,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#FF8200]/50 hover:shadow-[0_18px_40px_rgba(255,130,0,0.16)]"
-                  >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                      <Image
-                        src={project.heroImage}
-                        alt={project.title}
-                        fill
-                        className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                      />
+                  {/* Top Orange Accent Bar */}
+                  <span className="pointer-events-none absolute top-0 left-0 right-0 h-[3px] bg-[#ff4d00] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-20" />
 
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0F0F12]/50 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  {/* Compact Standard Image Container */}
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-orange-50/50 border-b border-orange-200/60">
+                    <Image
+                      src={item.heroImage}
+                      alt={item.title}
+                      fill
+                      className="object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                    />
 
-                      <span className="absolute top-4 left-4 rounded-full bg-white/95 backdrop-blur px-3.5 py-1 text-[11px] font-bold tracking-wide text-[#0F0F12] shadow-sm">
-                        {project.category}
-                      </span>
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F0F12]/45 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-                      {project.listImage && (
-                        <div className="absolute bottom-4 left-4 z-20">
-                          <div className="relative h-10 w-10 rounded-xl bg-white shadow-md overflow-hidden ring-1 ring-black/10">
-                            <Image
-                              src={project.listImage}
-                              alt={`${project.client} logo`}
-                              fill
-                              className="object-cover"
-                              sizes="40px"
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                    <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#ff4d00] border border-orange-200/80 shadow-2xs">
+                      {item.category}
+                    </span>
 
-                    <div className="flex flex-1 flex-col p-6">
-                      <h3 className="text-xl font-bold text-[#0F0F12] group-hover:text-[#FF8200] transition-colors">
-                        {project.title}
-                      </h3>
-                      <p className="mt-1 text-sm text-slate-500 font-medium">
-                        {project.client} · {project.role}
-                      </p>
-
-                      {project.techStack && project.techStack.length > 0 && (
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          {project.techStack.slice(0, 3).map((tech) => (
-                            <span
-                              key={tech}
-                              className="rounded-full bg-[#FF8200]/10 px-3 py-1 text-[11px] font-semibold text-[#d96e00]"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="mt-auto pt-6 flex items-center gap-1.5 text-sm font-bold text-[#0F0F12] group-hover:text-[#FF8200] transition-colors">
-                        View project
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 16 16"
-                          fill="none"
-                          className="transition-transform duration-300 group-hover:translate-x-1"
-                        >
-                          <path
-                            d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
-                            stroke="currentColor"
-                            strokeWidth="1.75"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
+                    {item.listImage && (
+                      <div className="absolute bottom-3 left-3 z-20">
+                        <div className="relative h-8 w-8 rounded-lg bg-white shadow-md overflow-hidden ring-1 ring-black/10 transition-transform duration-300 group-hover:scale-105">
+                          <Image
+                            src={item.listImage}
+                            alt={`${item.client} logo`}
+                            fill
+                            className="object-cover"
+                            sizes="32px"
                           />
-                        </svg>
+                        </div>
                       </div>
+                    )}
+                  </div>
+
+                  {/* Compact Content Container */}
+                  <div className="flex-1 flex flex-col p-5 gap-3 z-10 relative">
+                    {/* Year & Client Row */}
+                    <div className="flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-neutral-500 font-semibold truncate pr-2">
+                        {item.client}
+                      </span>
+                      <span className="bg-[#0F0F12] text-[#FF8200] px-2.5 py-0.5 rounded-full uppercase tracking-widest font-bold shrink-0">
+                        {item.year}
+                      </span>
                     </div>
-                  </Link>
+
+                    {/* Title */}
+                    <h2 className="text-lg font-extrabold tracking-tight text-[#0F0F12] group-hover:text-[#ff4d00] transition-colors duration-300 line-clamp-1">
+                      {item.title}
+                    </h2>
+
+                    {/* Overview Text */}
+                    <p className="text-xs sm:text-[13px] text-neutral-600 leading-relaxed line-clamp-2 font-normal">
+                      {item.overview}
+                    </p>
+
+                    {/* Tech Stack Tags */}
+                    {item.techStack?.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        {item.techStack.slice(0, 3).map((t) => (
+                          <span
+                            key={t}
+                            className="text-[9px] font-bold tracking-wider uppercase bg-orange-100/80 text-[#c2410c] border border-orange-200/80 px-2 py-0.5 rounded-md"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Dynamic Action Buttons */}
+                    <div className="mt-auto pt-4 flex items-center gap-3">
+                      <Link href={`/portfolio/${item.slug}`} className="flex-1">
+                        <button
+                          type="button"
+                          className="w-full py-3 rounded-full text-[10px] font-black uppercase tracking-[0.15em] text-white bg-[#ff4d00] hover:bg-[#c2410c] shadow-md shadow-[#ff4d00]/25 transition-all duration-300 transform active:scale-95 cursor-pointer"
+                        >
+                          View Case Study
+                        </button>
+                      </Link>
+
+                      {item.liveUrl && (
+                        <a
+                          href={item.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1"
+                        >
+                          <button
+                            type="button"
+                            className="w-full py-3 rounded-full text-[10px] font-black uppercase tracking-[0.15em] border border-orange-300 text-[#0F0F12] bg-orange-50/70 hover:bg-[#0F0F12] hover:text-white hover:border-[#0F0F12] transition-all duration-300 transform active:scale-95 shadow-sm cursor-pointer"
+                          >
+                            Live Preview
+                          </button>
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 </motion.div>
               ))}
             </AnimatePresence>
-          </motion.div>
-        ) : (
-          <div className="text-center py-20 rounded-3xl border border-dashed border-slate-200 bg-slate-50/50">
-            <p className="text-lg font-bold text-[#0F0F12]">
-              No projects found in {activeFilter} yet.
-            </p>
-            <p className="text-sm text-slate-500 mt-1">
-              Check back soon for new updates!
-            </p>
           </div>
         )}
-      </section> */}
-
+      </section>
     </main>
   );
-}
+};
+
+export default ModernPortfolioPage;
