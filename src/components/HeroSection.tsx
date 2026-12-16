@@ -1,11 +1,51 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-export default function HeroSection() {
+interface HeroSectionProps {
+  /** Preloader shutter lift hone ke baad (~1.6s–1.8s) hero animation start karne ke liye delay (ms) */
+  startDelay?: number;
+}
+
+export default function HeroSection({ startDelay = 1750 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
+  const [isActive, setIsActive] = useState(false);
+
+  // Preloader shutter uthne ke baad hero animation smoothly start kare
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let hasTriggered = false;
+
+    const triggerAnimation = () => {
+      if (hasTriggered) return;
+      hasTriggered = true;
+      timer = setTimeout(() => {
+        setIsActive(true);
+      }, startDelay);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          triggerAnimation();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(hero);
+
+    return () => {
+      observer.disconnect();
+      if (timer) clearTimeout(timer);
+    };
+  }, [startDelay]);
 
   useEffect(() => {
     const container = canvasContainerRef.current;
@@ -327,6 +367,39 @@ export default function HeroSection() {
       ref={heroRef}
       className="relative flex h-screen min-h-[720px] w-full flex-col items-center justify-center overflow-hidden bg-[#FF8200] px-6 pt-16 text-center"
     >
+      {/* Keyframes for slow, smooth SVG brush draw after preloader lifts */}
+      <style>{`
+        @keyframes heroBrushDraw {
+          0% {
+            stroke-dashoffset: 920;
+            opacity: 0;
+          }
+          15% {
+            opacity: 1;
+          }
+          100% {
+            stroke-dashoffset: 0;
+            opacity: 1;
+          }
+        }
+        .hero-brush-shadow {
+          stroke-dasharray: 920;
+          stroke-dashoffset: 920;
+          opacity: 0;
+        }
+        .hero-brush-main {
+          stroke-dasharray: 920;
+          stroke-dashoffset: 920;
+          opacity: 0;
+        }
+        .hero-active .hero-brush-shadow {
+          animation: heroBrushDraw 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards;
+        }
+        .hero-active .hero-brush-main {
+          animation: heroBrushDraw 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.82s forwards;
+        }
+      `}</style>
+
       {/* 3D Cubes Canvas */}
       <div
         ref={canvasContainerRef}
@@ -336,35 +409,64 @@ export default function HeroSection() {
 
       {/* Soft Radial Readability Halo */}
       <div
-        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_65%_50%_at_50%_50%,rgba(255,148,38,0.75)_0%,rgba(255,130,0,0.22)_62%,transparent_100%)]"
+        className={`pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_65%_50%_at_50%_50%,rgba(255,148,38,0.75)_0%,rgba(255,130,0,0.22)_62%,transparent_100%)] transition-opacity duration-[1300ms] ${
+          isActive ? "opacity-100" : "opacity-0"
+        }`}
         aria-hidden="true"
       />
 
       {/* Centered Hero Typography */}
-      <div className="pointer-events-none relative z-10 mx-auto flex max-w-5xl flex-col items-center">
+      <div
+        className={`pointer-events-none relative z-10 mx-auto flex max-w-5xl flex-col items-center ${
+          isActive ? "hero-active" : ""
+        }`}
+      >
         {/* Bold Client-Focused 2-Line Headline */}
         <h1 className="text-5xl font-black leading-[1.03] tracking-[-0.035em] text-[#0F0F12] sm:text-7xl md:text-[82px]">
-          <span className="block">
-            We Build{" "}
+          {/* Line 1 Masked Rise */}
+          <span className="block overflow-hidden pb-1">
             <span
-              className="text-white"
-              style={{
-                textShadow:
-                  "0 3px 0 #0F0F12, 0 10px 26px rgba(15, 15, 18, 0.25)",
-              }}
+              className={`block transition-all duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isActive
+                  ? "translate-y-0 opacity-100 blur-0"
+                  : "translate-y-12 opacity-0 blur-[4px]"
+              }`}
             >
-              Software
+              We Build{" "}
+              <span
+                className={`inline-block text-white transition-all delay-200 duration-[1050ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+                  isActive ? "scale-100 opacity-100" : "scale-90 opacity-0"
+                }`}
+                style={{
+                  textShadow:
+                    "0 3px 0 #0F0F12, 0 10px 26px rgba(15, 15, 18, 0.25)",
+                }}
+              >
+                Software
+              </span>
             </span>
           </span>
 
+          {/* Line 2 Masked Rise + Self-Drawing Arch Brush */}
           <span className="relative mt-1 block">
-            That Scales Your Revenue.
-            {/* Curved Arch Underline Brush */}
+            <span className="block overflow-hidden pb-2">
+              <span
+                className={`block transition-all delay-200 duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isActive
+                    ? "translate-y-0 opacity-100 blur-0"
+                    : "translate-y-12 opacity-0 blur-[4px]"
+                }`}
+              >
+                That Scales Your Revenue.
+              </span>
+            </span>
+
+            {/* Curved Arch Underline Brush (Slow stroke fill after headline) */}
             <svg
               viewBox="0 0 900 38"
               fill="none"
               preserveAspectRatio="none"
-              className="mx-auto -mt-2 h-5 w-[90%] sm:-mt-3 sm:h-7 md:-mt-3.5 md:h-8"
+              className="mx-auto -mt-3 h-5 w-[90%] overflow-visible sm:-mt-4 sm:h-7 md:-mt-4.5 md:h-8"
               aria-hidden="true"
             >
               <path
@@ -373,26 +475,40 @@ export default function HeroSection() {
                 strokeWidth="15"
                 strokeLinecap="round"
                 transform="translate(0, 3)"
+                className="hero-brush-shadow"
               />
               <path
                 d="M 12 28 Q 450 6 888 28"
                 stroke="#FFFFFF"
                 strokeWidth="12"
                 strokeLinecap="round"
+                className="hero-brush-main"
               />
             </svg>
           </span>
         </h1>
 
         {/* Sharp, Outcome-Driven Subheadline */}
-        <p className="mt-6 max-w-2xl text-base font-semibold leading-relaxed text-[#0F0F12]/90 sm:text-xl md:text-[21px]">
+        <p
+          className={`mt-6 max-w-2xl text-base font-semibold leading-relaxed text-[#0F0F12]/90 transition-all delay-[450ms] duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:text-xl md:text-[21px] ${
+            isActive
+              ? "translate-y-0 opacity-100 blur-0"
+              : "translate-y-7 opacity-0 blur-[3px]"
+          }`}
+        >
           From custom AI agents to high-converting web &amp; mobile apps — we
           turn ambitious ideas into fast, market-ready products in weeks, not
           months.
         </p>
 
         {/* Eye-Catching Dual CTA Buttons */}
-        <div className="pointer-events-auto mt-10 flex flex-wrap items-center justify-center gap-4 sm:gap-5">
+        <div
+          className={`pointer-events-auto mt-10 flex flex-wrap items-center justify-center gap-4 transition-all delay-[650ms] duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-5 ${
+            isActive
+              ? "translate-y-0 scale-100 opacity-100"
+              : "translate-y-8 scale-95 opacity-0"
+          }`}
+        >
           {/* Primary Magnetic Dark CTA with Orange Icon Badge */}
           <a
             href="/contact#contact"
@@ -423,7 +539,7 @@ export default function HeroSection() {
             </span>
           </a>
 
-          {/* Secondary Crisp White Pill Button (Impossible to Ignore) */}
+          {/* Secondary Crisp White Pill Button */}
           <a
             href="/portfolio"
             className="group inline-flex items-center gap-2.5 rounded-full bg-white px-8 py-4 text-sm font-extrabold tracking-wide text-[#0F0F12] shadow-[0_14px_30px_-8px_rgba(15,15,18,0.22)] transition-all duration-300 hover:-translate-y-1 hover:bg-zinc-50 hover:shadow-[0_20px_38px_-8px_rgba(15,15,18,0.3)] sm:px-9 sm:py-[18px] sm:text-base"

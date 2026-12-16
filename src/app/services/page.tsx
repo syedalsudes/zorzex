@@ -1,81 +1,78 @@
-import React from 'react';
-import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
-import ServicesSection from '@/components/ServicesSection';
-import CtaSection from '@/components/CtaSection';
+import type { Metadata } from "next";
+import ServicesContent from "@/components/pages/Service";
+import { SERVICES_DATA } from "@/data/servicesData";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://zorzex.com";
+
+export const metadata: Metadata = {
+  title: "Our Services | Web, Mobile, Custom Software, AI & Design",
+  description:
+    "Explore Zorzex engineering and design services: Next.js web development, Flutter mobile apps, custom software, AI automation, UI/UX design, and graphic brand identity.",
+  keywords: [
+    "Zorzex Services",
+    "Web Development Agency",
+    "Mobile App Development Flutter",
+    "Custom Software Development",
+    "AI Automation and Workflows",
+    "UI UX Design and Brand Identity",
+  ],
+  alternates: {
+    canonical: "/services",
+  },
+  openGraph: {
+    type: "website",
+    url: `${siteUrl}/services`,
+    siteName: "Zorzex",
+    title: "Our Services | Web, Mobile, AI, Custom Software & Design — Zorzex",
+    description:
+      "Full-stack web and mobile engineering, custom software, AI automation, UI/UX design, and brand identity with 100% IP ownership.",
+    images: [
+      {
+        url: "/og-home.png",
+        width: 1200,
+        height: 630,
+        alt: "Zorzex Digital Engineering & Design Services",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Our Services | Zorzex",
+    description:
+      "Web development, Flutter apps, custom software, AI automation, UI/UX, and brand identity.",
+    images: ["/og-home.png"],
+  },
+};
+
+const serviceEntries = Object.entries(SERVICES_DATA);
+
+const servicesPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Zorzex Services",
+  url: `${siteUrl}/services`,
+  description:
+    "Engineering and design services offered by Zorzex across web, mobile, custom software, AI automation, UI/UX, and brand identity.",
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: serviceEntries.length,
+    itemListElement: serviceEntries.map(([slug, service], index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: service.title,
+      url: `${siteUrl}/services/${slug}`,
+    })),
+  },
+};
 
 export default function ServicesPage() {
   return (
-    <div className="w-full">
-
-      {/* ================= HERO SECTION (RICH BURNT ORANGE GLOW + CURVED MASK) ================= */}
-      <section
-        style={{
-          maskImage: "radial-gradient(135% 100% at 50% 0%, black 82%, transparent 100%)",
-          WebkitMaskImage: "radial-gradient(135% 100% at 50% 0%, black 82%, transparent 100%)",
-        }}
-        className="relative w-full overflow-hidden bg-[#FF8200] pt-32 sm:pt-40 lg:pt-48 pb-32 sm:pb-44 text-[#0F0F12] shadow-[0_30px_70px_rgba(255,130,0,0.35)]"
-      >
-
-        {/* 1. Subtle Precision Dot Grid Overlay */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 opacity-20"
-          style={{
-            backgroundImage: "radial-gradient(#0F0F12 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-
-        {/* 2. Top Warm Highlight Flare */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] sm:w-[850px] lg:w-[1100px] h-[350px] sm:h-[450px] bg-gradient-to-b from-[#ffb366]/60 via-[#ff9426]/30 to-transparent blur-[110px] rounded-full z-0"
-        />
-
-        {/* 3. Soft Center Depth Halo behind the title */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[500px] lg:w-[700px] h-[200px] sm:h-[300px] bg-[#e07200]/45 blur-[90px] rounded-full z-0"
-        />
-
-        {/* 4. Bottom Edge Warm Glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[80vw] h-28 bg-[#ffd9b3]/40 blur-[80px] rounded-full z-0"
-        />
-
-        {/* ================= CONTENT ================= */}
-        <div className="relative z-10 max-w-5xl mx-auto px-6 text-center space-y-5">
-
-          {/* Massive Bold Heading */}
-          <h1 className="font-heading text-6xl sm:text-8xl md:text-9xl lg:text-[9.5rem] font-black tracking-tight text-white leading-[0.88] drop-shadow-[0_6px_0_#0F0F12] select-none">
-            Our Services<span className="text-[#0F0F12] drop-shadow-none">.</span>
-          </h1>
-
-          {/* Breadcrumb Navigation: Home > Our Services */}
-          <nav aria-label="Breadcrumb" className="inline-flex items-center justify-center gap-2 pt-3 font-body text-xs sm:text-sm font-bold">
-            <Link
-              href="/"
-              className="text-[#0F0F12]/80 hover:text-[#0F0F12] transition-colors"
-            >
-              Home
-            </Link>
-
-            <ChevronRight className="w-3.5 h-3.5 text-[#0F0F12] stroke-[2.5]" />
-
-            <span className="text-white font-semibold tracking-wide bg-[#0F0F12] px-3.5 py-1 rounded-full shadow-md">
-              Our Services
-            </span>
-          </nav>
-
-        </div>
-      </section>
-
-      <ServicesSection />
-
-      <CtaSection />
-
-    </div>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesPageSchema) }}
+      />
+      <ServicesContent />
+    </>
   );
 }
